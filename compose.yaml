@@ -1,0 +1,129 @@
+# mi-amigo-el-fit en un servidor con Docker. La configuración vive fuera del repo, en ~/.config/mi-amigo-el-fit
+# (app.env, worker.env, compose.env y actions-key). Uso:
+#   DEPLOYMENT_ID=$(git rev-parse --short HEAD) docker compose --env-file ~/.config/mi-amigo-el-fit/compose.env up -d --build
+# Los scripts de deploy y de backup de la instalación original no están en esta copia (ver README).
+name: mi-amigo-el-fit
+
+# Sintaxis larga para que falle si la carpeta no existe: con la corta, Docker la crea como root
+# y la app (usuario node) no puede escribir.
+x-data-volume: &data-volume
+  type: bind
+  source: /var/lib/mi-amigo-el-fit
+  target: /data
+  bind:
+    create_host_path: false
+
+x-logging: &logging
+  # Explícito: max-size y max-file son opciones de json-file y fallarían con otro driver por defecto.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        APP_ORIGIN_HOST: ${APP_ORIGIN_HOST:?falta APP_ORIGIN_HOST en compose.env}
+        DEPLOYMENT_ID: ${DEPLOYMENT_ID:?falta DEPLOYMENT_ID}
+      secrets:
+        - actions_key
+    image: mi-amigo-el-fit:latest
+    restart: unless-stopped
+    # app.env: ALLOWED_TAILSCALE_LOGIN y, desde el plan 6, VAPID_PUBLIC_KEY (opcional: sin ella, Ajustes dice que los
+    # avisos no están configurados). La clave privada nunca va acá.
+    env_file:
+      - ${HOME}/.config/mi-amigo-el-fit/app.env
+    # Solo loopback: lo único que llega es tailscale serve (ADR-0005).
+    ports:
+      - "127.0.0.1:3100:3000"
+    volumes:
+      - *data-volume
+    networks:
+      - fit
+    logging: *logging
+    mem_limit: 1g
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Sin el header de Tailscale la app responde 403: para el healthcheck, 403 es "vivo".
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.status === 403 ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Worker del texto libre (plan 5). Sin puertos. Solo escribe en /data (la base y su latido) y en /tmp.
+  # worker.env tiene la credencial de Claude Code y las claves VAPID (permisos 600).
+  worker:
+    build:
+      context: .
+      target: worker
+    image: mi-amigo-el-fit-worker:latest
+    restart: unless-stopped
+    # tini como PID 1: recoge los hijos de claude que se matan (si no, quedan zombis) y reenvía SIGTERM al worker.
+    init: true
+    env_file:
+      - ${HOME}/.config/mi-amigo-el-fit/worker.env
+    # El subject de VAPID es la URL de la app (ADR-0007). Sale de compose.env, como el build arg de la app.
+    environment:
+      APP_ORIGIN_HOST: ${APP_ORIGIN_HOST:?falta APP_ORIGIN_HOST en compose.env}
+    # La app migra la base al arrancar; el worker la abre sin migrar.
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - *data-volume
+    networks:
+      - fit
+    logging: *logging
+    mem_limit: 1g
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,uid=1000,gid=1000,mode=700
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Vivo si escribió el latido en los últimos 10 minutos. Un job puede tardar varios minutos (cuatro llamadas de hasta 120 s).
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const b = JSON.parse(require('fs').readFileSync('/data/worker-heartbeat.json', 'utf8')); process.exit(Date.now() - Date.parse(b.at) < 600000 ? 0 : 1)"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  ops:
+    build:
+      context: .
+      target: ops
+    image: mi-amigo-el-fit-ops:latest
+    profiles: ["ops"]
+    volumes:
+      - *data-volume
+    networks:
+      - fit
+    logging: *logging
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  actions_key:
+    file: ${HOME}/.config/mi-amigo-el-fit/actions-key
+
+networks:
+  fit: {}

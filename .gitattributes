@@ -1,0 +1,11 @@
+# Lo que corre en Linux (el servidor, Docker) va con LF también en git archive:
+# en Windows core.autocrlf=true, y git archive convierte igual que el checkout.
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+compose.yaml text eol=lf
+
+# Fuentes e imágenes: binarias, sin conversión de fin de línea.
+*.ttf binary
+*.jpg binary
+*.png binary

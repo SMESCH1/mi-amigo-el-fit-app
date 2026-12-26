@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy · variantes A y B</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #d9d9d9; font-family: system-ui, sans-serif; }
+  .fila { display: flex; gap: 32px; align-items: flex-start; }
+  .rotulo-maqueta { font: 600 14px/1.3 system-ui, sans-serif; color: #333; margin: 0 0 8px; }
+
+  /* ---------- Marco de iPhone ---------- */
+  .tel { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative;
+         background: var(--fondo); color: var(--texto); box-shadow: 0 0 0 10px #111; }
+  .contenido { height: 761px; overflow: hidden; padding: 0 16px; }
+  .barra-estado { height: 54px; }
+
+  /* ---------- Tokens por variante y tema ---------- */
+  .a.claro  { --fondo:#F2F2F7; --tarjeta:#FFFFFF; --texto:#000000; --texto-2:#6C6C70; --linea:#E5E5EA; --pista:#E5E5EA; --acento:#1E3BFF; --exceso:#FF4A1C; --barra:#000000; }
+  .a.oscuro { --fondo:#000000; --tarjeta:#1C1C1E; --texto:#FFFFFF; --texto-2:#98989F; --linea:#38383A; --pista:#38383A; --acento:#6B7BFF; --exceso:#FF4A1C; --barra:#FFFFFF; }
+  .b.claro  { --fondo:#F2EFE8; --tarjeta:#FBF9F4; --texto:#111318; --texto-2:#4A4D55; --linea:#D6D0C4; --pista:#D6D0C4; --acento:#1E3BFF; --exceso:#FF4A1C; --barra:#111318; }
+  .b.oscuro { --fondo:#0F1013; --tarjeta:#1A1C21; --texto:#F2EFE8; --texto-2:#A3A6AD; --linea:#34373F; --pista:#34373F; --acento:#6B7BFF; --exceso:#FF4A1C; --barra:#F2EFE8; }
+
+  .a { --f-titulo: system-ui, -apple-system, "SF Pro Display", sans-serif; --f-cuerpo: system-ui, -apple-system, sans-serif; --f-dato: system-ui, -apple-system, sans-serif; }
+  .b { --f-titulo: "Fraunces", Georgia, serif; --f-cuerpo: "Source Sans 3", system-ui, sans-serif; --f-dato: "IBM Plex Mono", Consolas, monospace; }
+
+  .tel { font-family: var(--f-cuerpo); font-variant-numeric: tabular-nums; }
+
+  /* ---------- Encabezado ---------- */
+  .titulo-grande { font-family: var(--f-titulo); font-weight: 700; font-size: 34px; line-height: 1.1; margin: 4px 0 2px; letter-spacing: -0.01em; }
+  .b .titulo-grande { font-weight: 600; }
+  .fecha { display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: var(--texto-2); margin-bottom: 14px; }
+  .fecha .flecha { color: var(--acento); font-size: 22px; line-height: 1; padding: 0 6px; }
+
+  /* ---------- Tarjetas ---------- */
+  .tarjeta { background: var(--tarjeta); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .b .tarjeta { border-radius: 10px; }
+  .etiqueta { font-size: 13px; color: var(--texto-2); margin: 0; }
+  .b .etiqueta { font-family: var(--f-dato); font-size: 12px; letter-spacing: 0.02em; }
+
+  .quedan { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 10px; }
+  .numero { font-family: var(--f-titulo); font-weight: 700; font-size: 48px; line-height: 1.05; letter-spacing: -0.02em; }
+  .b .numero { font-weight: 600; font-size: 56px; }
+  .resaltador { color: #111318; background: linear-gradient(176deg, transparent 8%, #C6FF00 8%, #C6FF00 92%, transparent 92%); padding: 0 0.12em; margin: 0 -0.04em; }
+  .unidad { font-size: 17px; color: var(--texto-2); }
+  .cuentas { font-size: 13px; color: var(--texto-2); margin: 0 0 14px; }
+  .b .cuentas { font-family: var(--f-dato); font-size: 12px; }
+
+  /* ---------- Macros ---------- */
+  .macro { margin-top: 10px; }
+  .macro-fila { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 5px; }
+  .lectura { color: var(--texto-2); }
+  .b .lectura { font-family: var(--f-dato); font-size: 13px; }
+  .lectura .de-mas { color: var(--texto); font-weight: 600; }
+
+  /* A: barra llena clásica */
+  .a .pista { position: relative; height: 6px; border-radius: 3px; background: var(--pista); overflow: hidden; }
+  .a .lleno { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--barra); }
+  .a .lleno.exceso { background: var(--exceso); }
+  .a .marca, .a .exceso-tramo { display: none; }
+
+  /* B: instrumento. Eje fino, marca de meta y medición */
+  .b .pista { position: relative; height: 14px; }
+  .b .pista::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--pista); }
+  .b .lleno { position: absolute; left: 0; top: 4px; height: 6px; background: var(--barra); }
+  .b .exceso-tramo { position: absolute; top: 4px; height: 6px; background: var(--exceso); }
+  .b .marca { position: absolute; top: 0; width: 2px; height: 14px; background: var(--texto-2); }
+
+  /* ---------- Agua ---------- */
+  .agua-cabeza { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .agua-titulo { font-size: 17px; font-weight: 600; }
+  .botones { display: flex; gap: 8px; margin-top: 12px; }
+  .boton { flex: 1; text-align: center; font-size: 15px; font-weight: 600; color: var(--acento); padding: 9px 0; border-radius: 10px;
+           background: color-mix(in srgb, var(--acento) 12%, transparent); }
+
+  /* ---------- Lista de comidas ---------- */
+  .seccion { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto-2); text-transform: uppercase; margin: 18px 16px 6px; letter-spacing: 0.02em; }
+  .b .seccion { font-family: var(--f-dato); font-size: 12px; text-transform: none; }
+  .lista { background: var(--tarjeta); border-radius: 12px; overflow: hidden; }
+  .b .lista { border-radius: 10px; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; position: relative; }
+  .item + .item::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--linea); }
+  .item-nombre { font-size: 17px; }
+  .item-gramos { font-size: 13px; color: var(--texto-2); }
+  .b .item-gramos, .b .item-kcal { font-family: var(--f-dato); }
+  .item-kcal { font-size: 15px; color: var(--texto-2); }
+  .agregar { color: var(--acento); font-size: 17px; }
+
+  /* ---------- Barra de pestañas ---------- */
+  .pestanas { position: absolute; left: 0; right: 0; bottom: 0; height: 83px; display: flex; justify-content: space-around; padding-top: 8px;
+              background: color-mix(in srgb, var(--tarjeta) 97%, transparent); backdrop-filter: blur(20px); border-top: 1px solid var(--linea); }
+  .pestana { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--texto-2); width: 80px; }
+  .pestana.activa { color: var(--acento); }
+  .pestana svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+</style>
+</head>
+<body>
+
+<template id="pantalla">
+  <div class="barra-estado"></div>
+  <div class="contenido">
+    <h1 class="titulo-grande">Hoy</h1>
+    <div class="fecha"><span class="flecha">‹</span><span>martes 10 de noviembre</span><span class="flecha">›</span></div>
+
+    <section class="tarjeta">
+      <p class="etiqueta">Te quedan</p>
+      <div class="quedan"><span class="numero"><span class="resaltador">1.436</span></span><span class="unidad">kcal</span></div>
+      <p class="cuentas">Meta 2.207 − comido 771</p>
+
+      <div class="macro">
+        <div class="macro-fila"><span>Proteína</span><span class="lectura">62 de 144 g</span></div>
+        <div class="pista"><div class="lleno" style="width:36%"></div><div class="marca" style="left:83%"></div></div>
+      </div>
+      <div class="macro">
+        <div class="macro-fila"><span>Carbohidratos</span><span class="lectura">120 de 271 g</span></div>
+        <div class="pista"><div class="lleno" style="width:37%"></div><div class="marca" style="left:83%"></div></div>
+      </div>
+      <div class="macro">
+        <div class="macro-fila"><span>Grasa</span><span class="lectura"><span class="de-mas">4 g de más</span> · 65 de 61 g</span></div>
+        <div class="pista"><div class="lleno exceso-base" style="width:83%"></div><div class="exceso-tramo" style="left:83%;width:5%"></div><div class="marca" style="left:83%"></div></div>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <div class="agua-cabeza"><span class="agua-titulo">Agua</span><span class="lectura">1.250 de 2.800 ml</span></div>
+      <div class="pista"><div class="lleno" style="width:37%"></div><div class="marca" style="left:83%"></div></div>
+      <div class="botones"><span class="boton">+250 ml</span><span class="boton">+500 ml</span><span class="boton">Otra</span></div>
+    </section>
+
+    <div class="seccion"><span>Desayuno</span><span>257 kcal</span></div>
+    <div class="lista">
+      <div class="item"><div><div class="item-nombre">Avena</div><div class="item-gramos">40 g</div></div><span class="item-kcal">150</span></div>
+      <div class="item"><div><div class="item-nombre">Banana</div><div class="item-gramos">120 g</div></div><span class="item-kcal">107</span></div>
+      <div class="item"><span class="agregar">Agregar</span></div>
+    </div>
+
+    <div class="seccion"><span>Almuerzo</span><span>514 kcal</span></div>
+    <div class="lista">
+      <div class="item"><div><div class="item-nombre">Arroz blanco hervido</div><div class="item-gramos">150 g</div></div><span class="item-kcal">123</span></div>
+      <div class="item"><div><div class="item-nombre">Milanesa de nalga</div><div class="item-gramos">180 g</div></div><span class="item-kcal">391</span></div>
+      <div class="item"><span class="agregar">Agregar</span></div>
+    </div>
+  </div>
+
+  <nav class="pestanas">
+    <span class="pestana activa"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M9 3v4M15 3v4"/></svg>Hoy</span>
+    <span class="pestana"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 15l4-4 4 3 6-7"/></svg>Progreso</span>
+    <span class="pestana"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Ajustes</span>
+  </nav>
+</template>
+
+<div class="fila">
+  <div><p class="rotulo-maqueta">A · iOS puro · claro</p><div class="tel a claro" data-pantalla></div></div>
+  <div><p class="rotulo-maqueta">A · iOS puro · oscuro</p><div class="tel a oscuro" data-pantalla></div></div>
+  <div><p class="rotulo-maqueta">B · iOS con firma · claro</p><div class="tel b claro" data-pantalla></div></div>
+  <div><p class="rotulo-maqueta">B · iOS con firma · oscuro</p><div class="tel b oscuro" data-pantalla></div></div>
+</div>
+
+<script>
+  const tpl = document.getElementById("pantalla");
+  for (const el of document.querySelectorAll("[data-pantalla]")) el.appendChild(tpl.content.cloneNode(true));
+  // En B la escala llega al 120 % de la meta (la meta es la marca en 83 %). En A la barra va contra la meta.
+  for (const el of document.querySelectorAll(".a .lleno")) el.style.width = Math.min(100, parseFloat(el.style.width) / 0.83) + "%";
+  // En A, la grasa pasada de la meta se pinta entera en bermellón (barra clásica).
+  for (const el of document.querySelectorAll(".a .exceso-base")) { el.classList.add("exceso"); el.style.width = "100%"; }
+</script>
+</body>
+</html>

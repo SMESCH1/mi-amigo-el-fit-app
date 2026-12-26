@@ -1,0 +1,36 @@
+# Dependencias y builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+test-results-prod/
+/public/zxing/
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Datos: base, backups y planillas de ARGENFOODS (licencia, ver ADR-0004)
+data/
+*.db
+*.db-*
+*.sqlite
+*.xls
+*.xlsx
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+
+# Next.js
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# Capturas temporales del MCP de Playwright
+.playwright-mcp/

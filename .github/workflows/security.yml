@@ -1,0 +1,67 @@
+# Controles de seguridad en GitHub (hardening-seguridad: HS-50, HS-53 y HS-61).
+# Las actions van fijadas por SHA (HS-53): los tags se pueden reescribir, como pasó con trivy-action
+# en marzo de 2026. Dependabot (.github/dependabot.yml) mantiene los SHA al día.
+# Sin CodeQL: el code scanning en repos privados pide GitHub Advanced Security.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1" # lunes 06:00 de Argentina: CVE nuevos en dependencias ya mergeadas
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secretos en todo el historial
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: trufflesecurity/trufflehog@ea68ca03c865c5f324e86e849ced20ed3cf9dbbb # v3.99.8
+        with:
+          # La action ya pasa --fail. Sin "version", baja la imagen :latest y el SHA de arriba no fija nada.
+          version: 3.99.8
+          extra_args: --results=verified,unknown
+
+  app:
+    name: Dependencias, tests, lint y tipos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Sin scripts de instalación (HS-57), igual que en el Dockerfile.
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+
+  iac:
+    name: Dockerfile y dependencias (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true

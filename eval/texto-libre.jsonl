@@ -1,0 +1,30 @@
+// Frases de prueba del texto libre (plan 9). Las escribió el agente que armó el plan: reemplazalas o sumá las tuyas.
+// Formato y cómo correrlo: eval/README.md. Los N° de ARGENFOODS son los source_ref de la base (Ajustes no los muestra).
+{"frase": "2 empanadas de carne y una coca de 500", "items": [{"alimento": "estimado:empanada carne", "gramos": 200, "tolerancia": 0.35}, {"alimento": ["estimado:gaseosa", "estimado:coca"], "gramos": 500, "tolerancia": 0.05}]}
+{"frase": "una banana", "items": [{"alimento": "argenfoods:Frutas-122", "gramos": 120, "tolerancia": 0.3}]}
+{"frase": "2 huevos fritos", "items": [{"alimento": "argenfoods:Huevo-348", "gramos": 110, "tolerancia": 0.3}]}
+{"frase": "un plato de arroz blanco", "items": [{"alimento": "argenfoods:Cereales-2", "gramos": 200, "tolerancia": 0.35}], "nota": "Es el hervido: el crudo no se come así."}
+{"frase": "un vaso de leche descremada", "items": [{"alimento": "argenfoods:Leche-303", "gramos": 200, "tolerancia": 0.3}]}
+{"frase": "un yogur entero con una banana", "items": [{"alimento": ["argenfoods:Leche-339", "argenfoods:Leche-340"], "gramos": 190, "tolerancia": 0.3}, {"alimento": "argenfoods:Frutas-122", "gramos": 120, "tolerancia": 0.3}]}
+{"frase": "un bife a la parrilla con papas fritas", "items": [{"alimento": "argenfoods:Carnes-227", "gramos": 200, "tolerancia": 0.4}, {"alimento": "argenfoods:Vegetales-89", "gramos": 150, "tolerancia": 0.4}]}
+{"frase": "pollo al horno con puré de papas", "items": [{"alimento": "argenfoods:Carnes-223", "gramos": 200, "tolerancia": 0.4}, {"alimento": ["estimado:pure", "argenfoods:Vegetales-88"], "gramos": 200, "tolerancia": 0.4}]}
+{"frase": "un plato de tallarines", "items": [{"alimento": ["argenfoods:Cereales-47", "estimado:tallarin", "estimado:fideo"], "gramos": 250, "tolerancia": 0.4}]}
+{"frase": "media palta", "items": [{"alimento": "argenfoods:Frutas-143", "gramos": 75, "tolerancia": 0.4}]}
+{"frase": "un puñado de maní", "items": [{"alimento": ["argenfoods:Vegetales-82", "argenfoods:Vegetales-81"], "gramos": 30, "tolerancia": 0.5}]}
+{"frase": "3 galletitas de agua", "items": [{"alimento": ["argenfoods:Cereales-24", "argenfoods:Cereales-25", "argenfoods:Cereales-26", "estimado:galletita"], "gramos": 20, "tolerancia": 0.5}]}
+{"frase": "una manzana", "items": [{"alimento": "argenfoods:Frutas-138", "gramos": 150, "tolerancia": 0.3}]}
+{"frase": "una porción de pizza de muzzarella", "items": [{"alimento": "estimado:pizza", "gramos": 150, "tolerancia": 0.5}]}
+{"frase": "una milanesa de carne con puré", "items": [{"alimento": "estimado:milanesa", "gramos": 150, "tolerancia": 0.4}, {"alimento": ["estimado:pure", "argenfoods:Vegetales-88"], "gramos": 200, "tolerancia": 0.4}]}
+{"frase": "un cuarto de helado", "items": [{"alimento": "estimado:helado", "gramos": 250, "tolerancia": 0.2}], "nota": "Un cuarto es un cuarto kilo."}
+{"frase": "un choripán", "items": [{"alimento": "estimado:choripan", "gramos": 200, "tolerancia": 0.4}]}
+{"frase": "una lata de atún al natural", "items": [{"alimento": "estimado:atun", "gramos": 120, "tolerancia": 0.4}], "nota": "Escurrido, unos 120 g; la lata entera, 170."}
+{"frase": "una feta de queso de máquina", "items": [{"alimento": ["argenfoods:Leche-331", "argenfoods:Leche-326", "estimado:queso"], "gramos": 20, "tolerancia": 0.5}]}
+{"frase": "300 g de zapallo hervido", "items": [{"alimento": "argenfoods:Vegetales-431", "gramos": 300, "tolerancia": 0.05}]}
+{"frase": "un vaso de jugo de naranja exprimido", "items": [{"alimento": "estimado:jugo naranja", "gramos": 250, "tolerancia": 0.3}]}
+{"frase": "una lata de cerveza", "items": [{"alimento": "estimado:cerveza", "gramos": 355, "tolerancia": 0.35}], "nota": "La lata chica es de 354 ml; el latón, de 473."}
+{"frase": "un alfajor de maicena", "items": [{"alimento": "estimado:alfajor", "gramos": 50, "tolerancia": 0.4}]}
+{"frase": "una taza de lentejas guisadas", "items": [{"alimento": "estimado:lenteja", "gramos": 200, "tolerancia": 0.4}], "nota": "La lenteja de ARGENFOODS es seca y cruda: no vale para un guiso."}
+{"frase": "una medialuna de manteca", "items": [{"alimento": "estimado:medialuna", "gramos": 45, "tolerancia": 0.4}]}
+{"frase": "dos mandarinas", "items": [{"alimento": "estimado:mandarina", "gramos": 160, "tolerancia": 0.4}]}
+{"frase": "un huevo duro", "items": [{"alimento": ["argenfoods:Huevo-344", "estimado:huevo"], "gramos": 50, "tolerancia": 0.3}], "nota": "ARGENFOODS no tiene el huevo entero cocido: vale el crudo (mismos valores) o una estimación."}
+{"frase": "una papa hervida y una zanahoria cruda", "items": [{"alimento": "argenfoods:Vegetales-88", "gramos": 150, "tolerancia": 0.4}, {"alimento": "argenfoods:Vegetales-114", "gramos": 80, "tolerancia": 0.5}]}

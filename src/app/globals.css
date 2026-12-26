@@ -1,0 +1,391 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de gusto-visual: variante B de docs/diseno/2a-direccion-visual.md, con el restyling de
+ * docs/diseno/restyling.md (tablero en claro, grafito en oscuro).
+ * Roles: lima = el dato del día (resaltador) y su medición en la escala, nada más (nunca texto sobre papel);
+ * ultramar (acento) = lo que se toca, sólido o con borde, nunca lavado; bermellón (exceso) = pasarse,
+ * errores y borrados, siempre con texto. En un borrado, .boton-peligro marca los dos pasos de la variante
+ * "bloque" y solo la confirmación en una fila (el primer paso de la fila es texto ultramar).
+ *
+ * Tema: cada color es light-dark(claro, oscuro) y lo decide color-scheme. Sin data-tema en <html> sigue
+ * al sistema (Automático); data-tema="claro" u "oscuro" lo fuerza (Ajustes, public/tema.js). Lo que no
+ * es color va con el par de reglas de "Grafito" (más abajo). Nunca un @media del modo del sistema solo:
+ * ignoraría lo elegido en Ajustes.
+ */
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#f2efe8, #0f1013); /* papel / grafito */
+  --tarjeta: light-dark(#fbf9f4, #1a1c21); /* tarjeta / grafito alto */
+  --texto: light-dark(#111318, #f2efe8); /* tinta / papel */
+  --texto-2: light-dark(#4a4d55, #a3a6ad); /* tinta suave / papel suave */
+  --linea: light-dark(#d6d0c4, #34373f);
+  --pista: light-dark(#c9c2b4, #4a4d55); /* eje de las escalas */
+  --acento: light-dark(#1e3bff, #6b7bff); /* ultramar / ultramar claro */
+  --exceso: #ff4a1c; /* bermellón */
+  --lima: #c6ff00;
+  --tinta: #111318;
+  --campo-borde: light-dark(#8a8d95, #6f737c); /* 3:1 contra tarjeta */
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-tarjeta: var(--tarjeta);
+  --color-texto: var(--texto);
+  --color-texto-2: var(--texto-2);
+  --color-linea: var(--linea);
+  --color-acento: var(--acento);
+  --color-exceso: var(--exceso);
+  --color-lima: var(--lima);
+  --font-titulo: var(--font-fraunces), Georgia, serif;
+  --font-cuerpo: var(--font-source-sans), system-ui, sans-serif;
+  --font-dato: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+  padding-top: env(safe-area-inset-top);
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .tarjeta {
+    background: var(--tarjeta);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .etiqueta {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--texto-2);
+  }
+
+  /*
+   * Firma 1: bloque lima detrás de tinta. En grafito, el dato va en lima sin bloque (variante grafito del
+   * restyling): el bloque pasa a transparente y el aire del bloque se saca más abajo, en "Grafito".
+   */
+  .resaltador {
+    --bloque: light-dark(var(--lima), transparent);
+    color: light-dark(var(--tinta), var(--lima));
+    background: linear-gradient(176deg, transparent 8%, var(--bloque) 8%, var(--bloque) 92%, transparent 92%);
+    padding: 0 0.12em;
+    margin: 0 -0.04em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Firma 3: la medición del día sobre la escala de kcal. Punto con halo lima, guía punteada y lectura. */
+  .escala {
+    position: relative;
+    height: 66px;
+    margin: 6px 0 4px;
+  }
+  .escala-eje {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 34px;
+    height: 2px;
+    background: var(--pista);
+  }
+  .escala-medida,
+  .escala-exceso {
+    position: absolute;
+    top: 32px;
+    height: 6px;
+    background: var(--texto);
+  }
+  .escala-exceso {
+    background: var(--exceso);
+  }
+  .escala-marca {
+    position: absolute;
+    top: 30px;
+    width: 1.5px;
+    height: 10px;
+    margin-left: -0.75px;
+    background: var(--pista);
+  }
+  .escala-meta {
+    position: absolute;
+    top: 25px;
+    width: 2px;
+    height: 20px;
+    margin-left: -1px;
+    background: var(--texto);
+  }
+  .escala-guia {
+    position: absolute;
+    top: 18px;
+    height: 14px;
+    border-left: 1.5px dashed var(--texto-2);
+  }
+  /* En grafito, el punto y la lectura van en lima, sin halo ni bloque. */
+  .escala-punto {
+    position: absolute;
+    top: 35px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: light-dark(var(--texto), var(--lima));
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 5px light-dark(var(--lima), transparent);
+  }
+  .escala-lectura {
+    position: absolute;
+    top: 0;
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: light-dark(var(--tinta), var(--lima));
+    background: light-dark(var(--lima), transparent);
+    padding: 1px 5px;
+  }
+  .escala-rotulo {
+    position: absolute;
+    top: 46px;
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 10px;
+    white-space: nowrap;
+    color: var(--texto-2);
+  }
+  .alinear-centro {
+    transform: translateX(-50%);
+  }
+  .alinear-fin {
+    transform: translateX(-100%);
+  }
+
+  /*
+   * Grafito: lo que no es color no entra en light-dark(). Sin el bloque, el resaltador y la lectura van
+   * sin su aire, alineados con el texto de al lado (con el padding de claro, el número quedaba corrido).
+   * Siempre el par: el tema forzado y el del sistema cuando no se eligió Claro.
+   */
+  :root[data-tema="oscuro"] .resaltador {
+    padding: 0;
+    margin: 0;
+  }
+  :root[data-tema="oscuro"] .escala-lectura {
+    padding: 1px 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) .resaltador {
+      padding: 0;
+      margin: 0;
+    }
+    :root:not([data-tema="claro"]) .escala-lectura {
+      padding: 1px 0;
+    }
+  }
+
+  /* Progreso: gráfico de peso. La última media lleva la misma medición que la escala de Hoy. */
+  .grafico-guia {
+    stroke: var(--linea);
+    stroke-width: 1;
+  }
+  .grafico-rotulo {
+    fill: var(--texto-2);
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 10px;
+  }
+  .grafico-registro {
+    fill: var(--texto-2);
+  }
+  .grafico-media {
+    fill: none;
+    stroke: var(--texto);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* En grafito, la medición va en lima sin halo, como .escala-punto. */
+  .grafico-halo {
+    fill: light-dark(var(--lima), transparent);
+  }
+  .grafico-punto {
+    fill: light-dark(var(--texto), var(--lima));
+  }
+
+  /* Agua: un vaso por cada 250 ml (o más, si la meta es grande) hasta la meta. */
+  .vasos {
+    display: flex;
+    gap: 5px;
+    margin: 8px 0 2px;
+  }
+  .vaso {
+    flex: 1;
+    height: 14px;
+    border: 1.5px solid var(--texto-2);
+    border-radius: 2px;
+  }
+  .vaso-lleno {
+    background: var(--texto);
+    border-color: var(--texto);
+  }
+
+  /* Firma 2: instrumento. Eje fino, marca de la meta y la medición en tinta. */
+  .instrumento {
+    position: relative;
+    height: 14px;
+  }
+  .instrumento::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 2px;
+    background: var(--pista);
+  }
+  .instrumento-medida,
+  .instrumento-exceso {
+    position: absolute;
+    top: 4px;
+    height: 6px;
+    background: var(--texto);
+  }
+  .instrumento-exceso {
+    background: var(--exceso);
+  }
+  .instrumento-marca {
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 14px;
+    margin-left: -1px;
+    background: var(--texto-2);
+  }
+
+  /* Listas agrupadas de iOS, con separador que arranca después del margen. */
+  .lista {
+    background: var(--tarjeta);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .fila {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 11px 16px;
+  }
+  .fila + .fila::before,
+  .comida + .comida > .fila:first-child::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--linea);
+  }
+
+  /*
+   * El "+" de cada comida: círculo con borde de 28 px dentro de un blanco de toque de 44 px. Los márgenes
+   * negativos hacen que la fila mida como si el botón fuera de 28 px y alinean el círculo con el margen.
+   */
+  .boton-mas {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px -8px 0;
+    color: var(--acento);
+  }
+  .boton-mas > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--acento);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--fondo);
+    background: var(--acento);
+  }
+  /* Secundario: borde ultramar. Nunca el tinte lavado (celeste pastel): ver docs/diseno/restyling.md. */
+  .boton-suave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--acento);
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--acento);
+  }
+  .boton-peligro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--texto);
+    border: 2px solid var(--exceso);
+  }
+  .boton:disabled,
+  .boton-suave:disabled,
+  .boton-peligro:disabled {
+    opacity: 0.5;
+  }
+
+  /* 17px: con menos, Safari hace zoom al enfocar el campo. */
+  .campo {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--campo-borde);
+    border-radius: 10px;
+    background: var(--tarjeta);
+    color: var(--texto);
+    font-size: 17px;
+  }
+
+  /* Error o pasarse: marca bermellón y el texto en el color normal (el bermellón sobre papel no alcanza contraste). */
+  .aviso {
+    border-left: 3px solid var(--exceso);
+    padding: 2px 0 2px 10px;
+    color: var(--texto);
+  }
+}
